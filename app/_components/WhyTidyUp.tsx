@@ -1,48 +1,27 @@
-import {
-  Sparkles,
-  MessageSquareCheck,
-  SlidersHorizontal,
-  MapPin,
-  Search,
-  Layers,
-} from "lucide-react";
-
-const featureBlocks = [
+const values = [
   {
-    id: "professional",
-    title: "Professional Approach",
-    description: "A structured approach to every cleaning job using room-by-room checklists.",
-    icon: Sparkles,
+    title: "ATTENTION TO DETAIL",
+    body: "The areas that are easy to overlook matter too — corners, edges, fixtures and everything in between.",
   },
   {
-    id: "communication",
-    title: "Clear Communication",
-    description: "Know exactly what is included and expected before any cleaning work begins.",
-    icon: MessageSquareCheck,
+    title: "CLEAR COMMUNICATION",
+    body: "Know exactly what is happening and what is included before work begins.",
   },
   {
-    id: "tailored",
-    title: "Tailored Service",
-    description: "Cleaning requirements vary from space to space, so we adapt to your property.",
-    icon: SlidersHorizontal,
+    title: "TAILORED SERVICE",
+    body: "Every space has different requirements. We adapt to what your space actually needs.",
   },
   {
-    id: "islandwide",
-    title: "Islandwide Reach",
-    description: "Providing dependable residential and commercial cleaning across Sri Lanka.",
-    icon: MapPin,
+    title: "PROFESSIONAL APPROACH",
+    body: "A structured experience from the first quote request through to the final inspection.",
   },
   {
-    id: "detail",
-    title: "Attention to Detail",
-    description: "We focus carefully on corners, fixtures, and areas that are easy to overlook.",
-    icon: Search,
+    title: "CUSTOMER FIRST",
+    body: "Your expectations and experience guide everything we do.",
   },
   {
-    id: "one-place",
-    title: "One Place for Your Needs",
-    description: "From everyday home cleaning to specialized sofa, carpet, and AC cleaning.",
-    icon: Layers,
+    title: "ISLANDWIDE",
+    body: "Cleaning services available across Sri Lanka — from Colombo to Jaffna, Galle and beyond.",
   },
 ];
 
@@ -50,43 +29,41 @@ export default function WhyTidyUp() {
   return (
     <section
       id="why-tidy-up"
-      className="section bg-[#F8F7F2]"
+      className="section bg-[#FFFFFF] border-t border-[rgba(32,37,34,0.12)]"
       aria-labelledby="why-heading"
     >
       <div className="container">
-        {/* Header */}
-        <div className="mb-12 md:mb-16">
-          <p className="label-sm mb-3">Why Tidy Up</p>
-          <h2 id="why-heading" className="heading-xl text-[#173F35] max-w-lg">
-            More than just a cleaning service.
+
+        {/* ── HEADER ─────────────────────────────────────────── */}
+        <div className="mb-10 max-w-xl">
+          <p className="type-label mb-3">WHY TIDY UP</p>
+          <h2 id="why-heading" className="type-h1 text-[#173F35]">
+            THE LITTLE<br />THINGS<br />MATTER.
           </h2>
-          <p className="body-lg mt-3 max-w-xl">
-            We combine high cleaning standards with clear communication and islandwide accessibility.
-          </p>
         </div>
 
-        {/* Feature blocks */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-          {featureBlocks.map((block) => {
-            const Icon = block.icon;
-            return (
-              <div
-                key={block.id}
-                className="p-6 rounded-xl bg-white border border-[rgba(23,63,53,0.08)] shadow-2xs hover:shadow-md transition-shadow"
-              >
-                <div className="w-10 h-10 rounded-lg bg-[#173F35]/10 text-[#173F35] flex items-center justify-center mb-4">
-                  <Icon className="w-5 h-5" />
-                </div>
-                <h3 className="heading-md mb-2">
-                  {block.title}
+        {/* ── VALUES LIST ─────────────────────────────────────── */}
+        <div className="border-t border-[rgba(32,37,34,0.12)]">
+          {values.map((v) => (
+            <div
+              key={v.title}
+              className="grid grid-cols-1 md:grid-cols-12 gap-8 py-6 border-b border-[rgba(32,37,34,0.12)] group"
+            >
+              <div className="md:col-span-5">
+                <h3
+                  className="font-black text-base tracking-wide uppercase text-[#202522] group-hover:text-[#173F35] transition-colors"
+                  style={{ letterSpacing: "0.04em" }}
+                >
+                  {v.title}
                 </h3>
-                <p className="body-md text-sm text-[#202522]/75 leading-relaxed">
-                  {block.description}
-                </p>
               </div>
-            );
-          })}
+              <div className="md:col-span-7">
+                <p className="type-body">{v.body}</p>
+              </div>
+            </div>
+          ))}
         </div>
+
       </div>
     </section>
   );

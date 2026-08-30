@@ -265,3 +265,44 @@ export const serviceCategories: ServiceCategory[] = [
 export const allServices: ServiceItem[] = serviceCategories.flatMap(
   (cat) => cat.services
 );
+
+export interface DiscoveryMapping {
+  prompt: string;
+  targetServiceId: string;
+  targetServiceName: string;
+  category: string;
+}
+
+export const discoveryMappings: DiscoveryMapping[] = [
+  {
+    prompt: "I need my whole house cleaned",
+    targetServiceId: "full-home-cleaning",
+    targetServiceName: "Full Home Cleaning",
+    category: "Residential",
+  },
+  {
+    prompt: "I just moved into a new apartment",
+    targetServiceId: "move-in-cleaning",
+    targetServiceName: "Move-In Cleaning",
+    category: "Residential",
+  },
+  {
+    prompt: "My sofa needs a deep clean",
+    targetServiceId: "sofa-cleaning",
+    targetServiceName: "Sofa Cleaning",
+    category: "Specialized",
+  },
+  {
+    prompt: "I need my office cleaned",
+    targetServiceId: "office-cleaning",
+    targetServiceName: "Office Cleaning",
+    category: "Commercial",
+  },
+  {
+    prompt: "I need the house cleaned after renovation",
+    targetServiceId: "post-construction-cleaning",
+    targetServiceName: "Post-Construction Cleaning",
+    category: "Project Cleaning",
+  },
+];
+

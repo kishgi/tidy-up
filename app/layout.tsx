@@ -11,31 +11,35 @@ const manrope = Manrope({
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://tidyup.lk";
 
 export const metadata: Metadata = {
-  title: "Tidy Up | Professional Home Cleaning in Sri Lanka",
+  title: "Tidy Up | Professional Cleaning Services Sri Lanka",
   description:
-    "Tidy Up provides professional residential cleaning services across Colombo and Greater Colombo. Request an inspection and get a transparent quote for your home.",
+    "Tidy Up provides professional cleaning services for homes, apartments, offices, restaurants and commercial spaces across Sri Lanka. Transparent quotations, islandwide coverage.",
   metadataBase: new URL(baseUrl),
   openGraph: {
-    title: "Tidy Up | Professional Home Cleaning in Sri Lanka",
+    title: "Tidy Up | Professional Cleaning Services Sri Lanka",
     description:
-      "Professional residential cleaning across Colombo and Greater Colombo. Transparent quotes after inspection. Request yours today.",
+      "Professional cleaning services for homes, businesses and properties across Sri Lanka. Clear quotations. Request yours today.",
     type: "website",
     locale: "en_LK",
     siteName: "Tidy Up",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Tidy Up | Professional Home Cleaning in Sri Lanka",
+    title: "Tidy Up | Professional Cleaning Services Sri Lanka",
     description:
-      "Professional residential cleaning across Colombo. Transparent quotes. Book now.",
+      "Professional cleaning services across Sri Lanka — residential, commercial and specialized cleaning. Get a clear quote.",
   },
   keywords: [
     "home cleaning Sri Lanka",
     "house cleaning Colombo",
-    "deep cleaning service",
+    "deep cleaning service Sri Lanka",
     "move in move out cleaning",
-    "residential cleaning",
-    "professional cleaning Colombo",
+    "office cleaning Sri Lanka",
+    "sofa cleaning Sri Lanka",
+    "post construction cleaning",
+    "professional cleaning Kandy Galle Jaffna",
+    "residential cleaning Sri Lanka",
+    "commercial cleaning Sri Lanka",
   ],
   robots: {
     index: true,

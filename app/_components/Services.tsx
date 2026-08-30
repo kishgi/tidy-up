@@ -2,297 +2,165 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, X, Info, Clock, Home, Building2, Building, Hammer } from "lucide-react";
-import { serviceCategories, ServiceItem } from "../_data/services";
+import { AnimatePresence, motion } from "framer-motion";
+import { serviceCategories, discoveryMappings } from "../_data/services";
 
-const categoryIcons: Record<string, React.ElementType> = {
-  residential: Home,
-  specialized: CheckCircle2,
-  commercial: Building2,
-  project: Hammer,
+const categoryNumbers: Record<string, string> = {
+  residential: "01",
+  specialized: "02",
+  commercial: "03",
+  project: "04",
 };
 
 export default function Services() {
-  const [activeCategory, setActiveCategory] = useState<string>("all");
-  const [selectedService, setSelectedService] = useState<ServiceItem | null>(null);
+  const [activeCategoryId, setActiveCategoryId] =
+    useState<string>("residential");
+
+  const activeCategory =
+    serviceCategories.find((c) => c.id === activeCategoryId) ||
+    serviceCategories[0];
 
   return (
     <section
       id="services"
-      className="section bg-white border-b border-[rgba(23,63,53,0.06)]"
+      className="section bg-[#F8F7F2] border-t border-[rgba(32,37,34,0.12)]"
       aria-labelledby="services-heading"
     >
       <div className="container">
-        {/* Header */}
-        <div className="max-w-2xl mb-12">
-          <p className="label-sm mb-3">Our Services</p>
-          <h2 id="services-heading" className="heading-xl mb-4">
-            Professional cleaning solutions for every space.
+        {/* ── HEADER ─────────────────────────────────────────── */}
+        <div className="mb-10 max-w-2xl">
+          <p className="type-label mb-3">WHAT WE DO</p>
+          <h2 id="services-heading" className="type-h1 text-[#173F35]">
+            WE CLEAN THE
+            <br />
+            SPACES THAT
+            <br />
+            MATTER.
           </h2>
-          <p
-            className="text-base leading-relaxed"
-            style={{ color: "rgba(32,37,34,0.75)" }}
-          >
-            From everyday home cleaning to specialized and commercial services — across Sri Lanka. Select a category to explore what we offer.
-          </p>
         </div>
 
-        {/* Category Tabs */}
-        <div
-          className="flex flex-wrap items-center gap-2 mb-12"
-          role="tablist"
-          aria-label="Service categories"
-        >
-          <button
-            role="tab"
-            aria-selected={activeCategory === "all"}
-            onClick={() => setActiveCategory("all")}
-            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer whitespace-nowrap border ${
-              activeCategory === "all"
-                ? "bg-[#173F35] text-white border-[#173F35]"
-                : "bg-white text-[#202522] border-[rgba(23,63,53,0.15)] hover:border-[#173F35]/40 hover:text-[#173F35]"
-            }`}
-          >
-            All Services
-          </button>
-          {serviceCategories.map((category) => {
-            const Icon = categoryIcons[category.id] || Building;
+        {/* ── CATEGORY LIST ───────────────────────────────────── */}
+        <div className="border-t border-[rgba(32,37,34,0.12)]">
+          {serviceCategories.map((cat) => {
+            const isActive = cat.id === activeCategoryId;
+            const num = categoryNumbers[cat.id];
+
             return (
-              <button
-                key={category.id}
-                role="tab"
-                aria-selected={activeCategory === category.id}
-                onClick={() => setActiveCategory(category.id)}
-                className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer whitespace-nowrap border flex items-center gap-2 ${
-                  activeCategory === category.id
-                    ? "bg-[#173F35] text-white border-[#173F35]"
-                    : "bg-white text-[#202522] border-[rgba(23,63,53,0.15)] hover:border-[#173F35]/40 hover:text-[#173F35]"
-                }`}
+              <div
+                key={cat.id}
+                className="border-b border-[rgba(32,37,34,0.12)]"
               >
-                <Icon className="w-3.5 h-3.5" />
-                {category.title}
-              </button>
+                {/* Category row — click or hover to expand */}
+                <button
+                  className="w-full text-left py-6 flex items-center justify-between gap-8 group cursor-pointer bg-transparent border-none"
+                  onClick={() => setActiveCategoryId(isActive ? "" : cat.id)}
+                  aria-expanded={isActive}
+                >
+                  <div className="flex items-baseline gap-6">
+                    <span
+                      className="font-mono text-xs font-bold tracking-widest"
+                      style={{ color: "rgba(32,37,34,0.3)" }}
+                    >
+                      {num}
+                    </span>
+                    <span
+                      className={`font-black text-2xl sm:text-3xl uppercase tracking-tight transition-colors duration-200 ${
+                        isActive
+                          ? "text-[#173F35]"
+                          : "text-[#202522] group-hover:text-[#173F35]"
+                      }`}
+                      style={{ letterSpacing: "-0.025em" }}
+                    >
+                      {cat.title}
+                    </span>
+                  </div>
+
+                  <span
+                    className={`text-2xl font-light transition-transform duration-300 ${
+                      isActive
+                        ? "rotate-45 text-[#173F35]"
+                        : "text-[#202522]/40"
+                    }`}
+                    aria-hidden="true"
+                  >
+                    +
+                  </span>
+                </button>
+
+                {/* Expanded service list */}
+                <AnimatePresence initial={false}>
+                  {isActive && (
+                    <motion.div
+                      key="content"
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.28, ease: "easeInOut" }}
+                      className="overflow-hidden"
+                    >
+                      <div className="pb-8 pt-4">
+                        {/* Description */}
+                        <p className="text-sm text-[#202522]/60 mb-6 max-w-lg leading-relaxed">
+                          {cat.description}
+                        </p>
+
+                        {/* Service list */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-0">
+                          {cat.services.map((svc, idx) => (
+                            <Link
+                              key={svc.id}
+                              href={`/quote?service=${encodeURIComponent(svc.title)}`}
+                              className={`group flex items-center justify-between py-3.5 pr-4 border-b border-[rgba(32,37,34,0.08)] hover:text-[#173F35] transition-colors`}
+                            >
+                              <span className="text-sm font-semibold text-[#202522] group-hover:text-[#173F35] transition-colors">
+                                {svc.title}
+                              </span>
+                              <span className="text-[#202522]/30 group-hover:text-[#173F35] group-hover:translate-x-1 transition-all duration-150">
+                                →
+                              </span>
+                            </Link>
+                          ))}
+                        </div>
+
+                        {/* Quote CTA */}
+                        <div className="mt-6">
+                          <Link
+                            href={`/quote?service=${encodeURIComponent(cat.services[0]?.title || "")}`}
+                            className="btn btn-primary btn-sm"
+                          >
+                            REQUEST A QUOTE →
+                          </Link>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
             );
           })}
         </div>
 
-        {/* Service Categories */}
-        <div className="flex flex-col gap-16">
-          {serviceCategories
-            .filter((cat) => activeCategory === "all" || activeCategory === cat.id)
-            .map((category) => {
-              const CatIcon = categoryIcons[category.id] || Building;
-              return (
-                <div key={category.id}>
-                  {/* Category Header */}
-                  <div className="flex items-start justify-between gap-4 pb-4 mb-8 border-b border-[rgba(23,63,53,0.08)]">
-                    <div className="flex items-center gap-3">
-                      <div
-                        className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
-                        style={{ backgroundColor: "rgba(23,63,53,0.08)", color: "#173F35" }}
-                      >
-                        <CatIcon className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <h3 className="font-bold text-[#173F35]" style={{ fontSize: "1.25rem", letterSpacing: "-0.015em" }}>
-                          {category.title}
-                        </h3>
-                        <p className="text-xs mt-0.5" style={{ color: "rgba(32,37,34,0.6)" }}>
-                          {category.description}
-                        </p>
-                      </div>
-                    </div>
-                    <span
-                      className="text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-md border flex-shrink-0"
-                      style={{
-                        color: "#7FA69A",
-                        backgroundColor: "rgba(127,166,154,0.08)",
-                        borderColor: "rgba(127,166,154,0.2)",
-                      }}
-                    >
-                      {category.services.length} services
-                    </span>
-                  </div>
-
-                  {/* Service List — text-based, no images */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    {category.services.map((service) => (
-                      <div
-                        key={service.id}
-                        className="group flex items-start justify-between gap-3 p-4 rounded-xl bg-white border border-[rgba(23,63,53,0.08)] hover:border-[#173F35]/30 hover:shadow-sm transition-all"
-                      >
-                        <div className="flex-1 min-w-0">
-                          <h4
-                            className="font-semibold text-[#173F35] mb-1 text-sm leading-snug"
-                          >
-                            {service.title}
-                          </h4>
-                          <p
-                            className="text-xs leading-relaxed line-clamp-2"
-                            style={{ color: "rgba(32,37,34,0.65)" }}
-                          >
-                            {service.description}
-                          </p>
-                        </div>
-                        <div className="flex flex-col items-end gap-2 flex-shrink-0">
-                          <button
-                            onClick={() => setSelectedService(service)}
-                            className="text-[#7FA69A] hover:text-[#173F35] transition-colors cursor-pointer"
-                            aria-label={`More information about ${service.title}`}
-                            title="What's included"
-                          >
-                            <Info className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Category quote CTA */}
-                  <div className="mt-5 flex items-center justify-end">
-                    <Link
-                      href={`/quote?service=${encodeURIComponent(category.services[0]?.title || "")}`}
-                      className="flex items-center gap-1.5 text-sm font-semibold text-[#173F35] hover:text-[#7FA69A] transition-colors"
-                    >
-                      <span>Request a quote for {category.title.toLowerCase()}</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </Link>
-                  </div>
-                </div>
-              );
-            })}
-        </div>
-
-        {/* Bottom CTA */}
-        <div
-          className="mt-14 p-8 md:p-10 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-6 border"
-          style={{ backgroundColor: "#F8F7F2", borderColor: "rgba(23,63,53,0.1)" }}
-        >
-          <div className="max-w-xl">
-            <h3
-              className="font-bold text-[#173F35] mb-2"
-              style={{ fontSize: "1.125rem" }}
-            >
-              Need something not listed here?
-            </h3>
-            <p className="text-sm" style={{ color: "rgba(32,37,34,0.75)" }}>
-              Tell us about your specific cleaning requirement and we'll review it and let you know how we can help.
-            </p>
-          </div>
-          <Link
-            href="/quote"
-            className="btn btn-primary btn-lg whitespace-nowrap flex items-center gap-2"
-          >
-            <span>Request a Quote</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-      </div>
-
-      {/* Progressive Disclosure Modal */}
-      {selectedService && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          style={{ backgroundColor: "rgba(32,37,34,0.65)", backdropFilter: "blur(4px)" }}
-          onClick={() => setSelectedService(null)}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="service-modal-title"
-        >
-          <div
-            className="bg-white rounded-2xl max-w-lg w-full p-6 sm:p-8 relative max-h-[90vh] overflow-y-auto border border-[rgba(23,63,53,0.12)]"
-            style={{ boxShadow: "0 20px 60px rgba(23,63,53,0.15)" }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Close */}
-            <button
-              onClick={() => setSelectedService(null)}
-              className="absolute top-5 right-5 w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer"
-              style={{ backgroundColor: "#F8F7F2", color: "#202522" }}
-              aria-label="Close modal"
-            >
-              <X className="w-4 h-4" />
-            </button>
-
-            <span className="badge mb-4">{selectedService.categoryLabel}</span>
-            <h3
-              id="service-modal-title"
-              className="font-bold text-[#173F35] mb-2"
-              style={{ fontSize: "1.5rem", letterSpacing: "-0.02em" }}
-            >
-              {selectedService.title}
-            </h3>
-            <p className="text-sm mb-6" style={{ color: "rgba(32,37,34,0.75)", lineHeight: 1.6 }}>
-              {selectedService.description}
-            </p>
-
-            <div className="space-y-5 pt-5 border-t border-[rgba(23,63,53,0.08)]">
-              <div>
-                <h4 className="text-xs font-bold text-[#173F35] uppercase tracking-widest mb-2.5">
-                  Who is it for?
-                </h4>
-                <p
-                  className="text-xs leading-relaxed p-3.5 rounded-xl border"
-                  style={{
-                    backgroundColor: "#F8F7F2",
-                    borderColor: "rgba(23,63,53,0.06)",
-                    color: "rgba(32,37,34,0.8)",
-                  }}
-                >
-                  Designed for property owners, residents, tenants, or businesses requiring
-                  structured, dependable {selectedService.title.toLowerCase()} services.
-                </p>
-              </div>
-
-              <div>
-                <h4 className="text-xs font-bold text-[#173F35] uppercase tracking-widest mb-2.5">
-                  What's included?
-                </h4>
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {[
-                    "Structured room-by-room checklist",
-                    "Surfaces & fixture cleaning",
-                    "Dusting & debris removal",
-                    "Floor care & finishing",
-                    "Final customer inspection",
-                  ].map((item) => (
-                    <li key={item} className="flex items-center gap-2 text-xs" style={{ color: "rgba(32,37,34,0.85)" }}>
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#173F35] flex-shrink-0" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div>
-                <h4 className="text-xs font-bold text-[#173F35] uppercase tracking-widest mb-2.5">
-                  What affects the quote?
-                </h4>
-                <p className="text-xs leading-relaxed" style={{ color: "rgba(32,37,34,0.7)" }}>
-                  Property size, current condition, number of rooms, your location across Sri Lanka, and any specific custom requirements.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-7 pt-5 border-t border-[rgba(23,63,53,0.08)] flex items-center justify-between gap-4">
-              <button
-                onClick={() => setSelectedService(null)}
-                className="btn btn-secondary btn-sm"
-              >
-                Close
-              </button>
+        {/* ── DISCOVERY HELPER ────────────────────────────────── */}
+        {/* <div className="mt-12 border-t border-[rgba(32,37,34,0.12)] pt-8">
+          <p className="type-label mb-4">NOT SURE WHAT YOU NEED?</p>
+          <div className="space-y-0">
+            {discoveryMappings.map((m) => (
               <Link
-                href={`/quote?service=${encodeURIComponent(selectedService.title)}`}
-                className="btn btn-primary btn-sm flex items-center gap-1.5"
-                onClick={() => setSelectedService(null)}
+                key={m.targetServiceId}
+                href={`/quote?service=${encodeURIComponent(m.targetServiceName)}`}
+                className="flex items-center justify-between py-4 border-b border-[rgba(32,37,34,0.08)] group"
               >
-                <span>Get a Quote</span>
-                <ArrowRight className="w-4 h-4" />
+                <span className="text-sm text-[#202522]/70 italic">
+                  "{m.prompt}"
+                </span>
+                <span className="text-sm font-bold text-[#173F35] group-hover:underline underline-offset-2 transition-all">
+                  {m.targetServiceName} →
+                </span>
               </Link>
-            </div>
+            ))}
           </div>
-        </div>
-      )}
+        </div> */}
+      </div>
     </section>
   );
 }

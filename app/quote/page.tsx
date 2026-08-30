@@ -1,830 +1,555 @@
 "use client";
 
-import { useState, useEffect, useRef, Suspense } from "react";
-import Link from "next/link";
+import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { motion, AnimatePresence } from "framer-motion";
+import { Check } from "lucide-react";
 import Navbar from "../_components/Navbar";
 import Footer from "../_components/Footer";
-import MobileBottomCTA from "../_components/MobileBottomCTA";
-import {
-  Check,
-  Upload,
-  Trash2,
-  ArrowLeft,
-  ArrowRight,
-  Info,
-  MessageCircle,
-  MapPin,
-  Building,
-  Sparkles,
-  Calendar,
-  Camera,
-  User,
-  CheckCircle2,
-} from "lucide-react";
 
-const propertyTypes = [
+const districts = [
+  "Colombo", "Gampaha", "Kalutara", "Kandy", "Matale", "Nuwara Eliya",
+  "Galle", "Matara", "Hambantota", "Jaffna", "Kilinochchi", "Mannar",
+  "Vavuniya", "Mullaitivu", "Batticaloa", "Ampara", "Trincomalee",
+  "Kurunegala", "Puttalam", "Anuradhapura", "Polonnaruwa", "Badulla",
+  "Monaragala", "Ratnapura", "Kegalle",
+];
+
+const spaceTypes = [
   "House",
   "Apartment",
   "Office",
-  "Shop",
-  "Restaurant / Café",
+  "Shop / Retail",
+  "Restaurant",
   "Hotel / Guesthouse",
-  "Airbnb / Short-term rental",
+  "Airbnb Rental",
   "Other",
 ];
 
-const availableServices = [
-  "Regular Home Cleaning",
-  "Deep Home Cleaning",
-  "Full Home Cleaning",
-  "Move-In Cleaning",
-  "Move-Out Cleaning",
-  "Apartment Cleaning",
-  "Sofa Cleaning",
-  "Mattress Cleaning",
-  "Carpet & Rug Cleaning",
-  "Curtain Cleaning",
-  "Window Cleaning",
-  "Floor Cleaning",
-  "Kitchen Deep Cleaning",
-  "Bathroom Deep Cleaning",
-  "AC Cleaning",
-  "Office Cleaning",
-  "Shop & Retail Cleaning",
-  "Restaurant & Café Cleaning",
-  "Airbnb Cleaning",
-  "Hotel & Guesthouse Cleaning",
-  "Post-Construction Cleaning",
-  "Event Cleaning",
-  "Empty Property Cleaning",
-  "Large-Scale Deep Cleaning",
-  "Other",
+const catalogServices = [
+  "Regular Home Cleaning", "Deep Home Cleaning", "Full Home Cleaning",
+  "Move-In Cleaning", "Move-Out Cleaning", "Apartment Cleaning",
+  "Sofa Cleaning", "Mattress Cleaning", "Carpet & Rug Cleaning",
+  "Curtain Cleaning", "Window Cleaning", "Floor Cleaning",
+  "Kitchen Deep Cleaning", "Bathroom Deep Cleaning", "AC Cleaning",
+  "Office Cleaning", "Shop & Retail Cleaning", "Restaurant & Café Cleaning",
+  "Airbnb Rental Cleaning", "Post-Construction Cleaning", "Event Cleaning",
 ];
 
-interface QuoteFormData {
-  // Step 1: Location
-  district: string;
-  city: string;
-  address: string;
-  // Step 2: Property Type
-  propertyType: string;
-  // Step 3: Services Needed
-  services: string[];
-  // Step 4: Space details
-  rooms: string;
-  bathrooms: string;
-  size: string;
-  additionalDetails: string;
-  // Step 5: Schedule
-  preferredDate: string;
-  preferredTime: string;
-  // Step 6: Photos
-  photos: File[];
-  // Step 7: Contact details
-  name: string;
-  phone: string;
-  email: string;
-}
+const TOTAL_STEPS = 7;
 
-const initialForm: QuoteFormData = {
-  district: "",
-  city: "",
-  address: "",
-  propertyType: "",
-  services: [],
-  rooms: "",
-  bathrooms: "",
-  size: "",
-  additionalDetails: "",
-  preferredDate: "",
-  preferredTime: "",
-  photos: [],
-  name: "",
-  phone: "",
-  email: "",
-};
-
-const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "94771234567";
-
-function QuoteFormWizard() {
+function QuoteContent() {
   const searchParams = useSearchParams();
-  const preselectedService = searchParams.get("service");
+  const initialService = searchParams.get("service");
 
-  const [currentStep, setCurrentStep] = useState<number>(1);
-  const [form, setForm] = useState<QuoteFormData>(initialForm);
+  const [step, setStep] = useState(1);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+
+  const [district, setDistrict] = useState("Colombo");
+  const [city, setCity] = useState("");
+  const [address, setAddress] = useState("");
+  const [spaceType, setSpaceType] = useState("House");
+  const [selectedServices, setSelectedServices] = useState<string[]>(
+    initialService ? [initialService] : ["Full Home Cleaning"]
+  );
+  const [bedrooms, setBedrooms] = useState("2 Bedrooms");
+  const [bathrooms, setBathrooms] = useState("2 Bathrooms");
+  const [approxSize, setApproxSize] = useState("");
+  const [notes, setNotes] = useState("");
+  const [preferredDate, setPreferredDate] = useState("");
+  const [preferredTime, setPreferredTime] = useState("Morning (8am – 12pm)");
+  const [photos, setPhotos] = useState<string[]>([]);
+  const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [submitted, setSubmitted] = useState<boolean>(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (preselectedService) {
-      const matched = availableServices.find(
-        (s) => s.toLowerCase() === preselectedService.toLowerCase()
-      );
-      if (matched) {
-        setForm((prev) => ({ ...prev, services: [matched] }));
-      } else {
-        setForm((prev) => ({ ...prev, services: [preselectedService] }));
+    if (initialService && !selectedServices.includes(initialService)) {
+      setSelectedServices([initialService]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialService]);
+
+  const toggleService = (srv: string) => {
+    if (selectedServices.includes(srv)) {
+      if (selectedServices.length > 1) {
+        setSelectedServices(selectedServices.filter((s) => s !== srv));
       }
+    } else {
+      setSelectedServices([...selectedServices, srv]);
     }
-  }, [preselectedService]);
+  };
 
-  function handleChange(
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-    >
-  ) {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-    if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: "" }));
+  const validateStep = (currentStep: number): boolean => {
+    const errs: Record<string, string> = {};
+    if (currentStep === 1 && !city.trim()) errs.city = "Please enter your city or town.";
+    if (currentStep === 3 && selectedServices.length === 0) errs.services = "Please select at least one service.";
+    if (currentStep === 7) {
+      if (!fullName.trim()) errs.fullName = "Please enter your full name.";
+      if (!phone.trim() || phone.trim().length < 8) errs.phone = "Please enter a valid phone number.";
     }
-  }
+    setErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
 
-  function handleServiceToggle(serviceName: string) {
-    setForm((prev) => {
-      const exists = prev.services.includes(serviceName);
-      const nextServices = exists
-        ? prev.services.filter((s) => s !== serviceName)
-        : [...prev.services, serviceName];
-      return { ...prev, services: nextServices };
-    });
-    if (errors.services) {
-      setErrors((prev) => ({ ...prev, services: "" }));
-    }
-  }
-
-  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(e.target.files || []);
-    setForm((prev) => ({
-      ...prev,
-      photos: [...prev.photos, ...files],
-    }));
-  }
-
-  function removePhoto(index: number) {
-    setForm((prev) => ({
-      ...prev,
-      photos: prev.photos.filter((_, i) => i !== index),
-    }));
-  }
-
-  // Validate step by step
-  function validateCurrentStep(): boolean {
-    const newErrors: Record<string, string> = {};
-
-    if (currentStep === 1) {
-      if (!form.district.trim()) newErrors.district = "Please select your district.";
-      if (!form.city.trim()) newErrors.city = "Please enter your city or town.";
-    } else if (currentStep === 2) {
-      if (!form.propertyType) newErrors.propertyType = "Please select a property type.";
-    } else if (currentStep === 3) {
-      if (form.services.length === 0) newErrors.services = "Please select at least one service.";
-    } else if (currentStep === 7) {
-      if (!form.name.trim()) newErrors.name = "Please enter your full name.";
-      // Sri Lankan phone number check (e.g. 07X XXX XXXX or +94 7X XXX XXXX)
-      const phoneClean = form.phone.replace(/[\s\-\+\(\)]/g, "");
-      if (!form.phone.trim()) {
-        newErrors.phone = "Please enter your phone or WhatsApp number.";
-      } else if (!/^(07\d{8}|947\d{8})$/.test(phoneClean)) {
-        newErrors.phone = "Please enter a valid Sri Lankan phone number (e.g. 077 123 4567).";
-      }
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  }
-
-  function handleNextStep() {
-    if (validateCurrentStep()) {
-      setCurrentStep((prev) => Math.min(prev + 1, 8));
-      window.scrollTo({ top: 100, behavior: "smooth" });
-    }
-  }
-
-  function handlePrevStep() {
-    setCurrentStep((prev) => Math.max(prev - 1, 1));
-    window.scrollTo({ top: 100, behavior: "smooth" });
-  }
-
-  function handleSubmit(e: React.FormEvent) {
+  const handleNext = () => { if (validateStep(step)) setStep((p) => Math.min(p + 1, TOTAL_STEPS)); };
+  const handlePrev = () => setStep((p) => Math.max(p - 1, 1));
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (validateCurrentStep()) {
-      setSubmitted(true);
+    if (validateStep(7)) {
+      setIsSubmitted(true);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
-  }
+  };
 
-  function buildWhatsAppMessage(): string {
-    const lines = [
-      "Hi Tidy Up, I'd like to request a cleaning quote.",
-      "",
-      `Name: ${form.name}`,
-      `Phone: ${form.phone}`,
-      form.email ? `Email: ${form.email}` : "",
-      `Location: ${form.city}, ${form.district} (${form.address || "No exact address"})`,
-      `Property: ${form.propertyType}, ${form.rooms || "N/A"} rooms, ${form.bathrooms || "N/A"} baths`,
-      form.size ? `Size: ${form.size}` : "",
-      `Services requested: ${form.services.join(", ")}`,
-      form.preferredDate ? `Preferred date: ${form.preferredDate} ${form.preferredTime}` : "",
-      form.photos.length > 0 ? `Photos attached: ${form.photos.length} files` : "",
-      form.additionalDetails ? `Details: ${form.additionalDetails}` : "",
-    ].filter(Boolean);
+  const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "94771234567";
+  const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+    `Hi Tidy Up, I submitted a quote request for ${selectedServices.join(", ")} in ${city}, ${district}. My name is ${fullName}.`
+  )}`;
 
-    return encodeURIComponent(lines.join("\n"));
-  }
-
-  if (submitted) {
+  /* ─── CONFIRMATION SCREEN ──────────────────────────────── */
+  if (isSubmitted) {
     return (
-      <div className="container py-16 md:py-24">
-        <div className="max-w-2xl mx-auto bg-white p-8 md:p-12 rounded-2xl border border-[rgba(23,63,53,0.1)] shadow-xl text-center">
-          <div className="w-16 h-16 rounded-full bg-[#173F35] text-white flex items-center justify-center mx-auto mb-6 shadow-md">
-            <Check className="w-8 h-8 stroke-[2.5]" />
-          </div>
-
-          <span className="badge mb-3">Request Received ✓</span>
-          <h1 className="heading-xl text-[#173F35] mb-4">
-            Thanks for choosing Tidy Up!
-          </h1>
-          <p className="body-lg text-[#202522]/85 mb-8">
-            We've received your cleaning request for {form.city}, {form.district}. Here's what happens next:
-          </p>
-
-          {/* 5 Step Next Steps Roadmap */}
-          <div className="text-left bg-[#F8F7F2] p-6 rounded-2xl border border-[rgba(23,63,53,0.08)] mb-8 space-y-3">
-            <h3 className="font-bold text-sm text-[#173F35] uppercase tracking-wider mb-4 border-b border-[rgba(23,63,53,0.1)] pb-2">
-              What Happens Next
-            </h3>
-            {[
-              { step: "1", text: "We review your property requirements & service scope." },
-              { step: "2", text: "We contact you if any additional information or photo review is needed." },
-              { step: "3", text: "We arrange an on-site inspection when required for larger jobs." },
-              { step: "4", text: "We confirm the transparent, room-by-room quotation." },
-              { step: "5", text: "We schedule your cleaning team." },
-            ].map((s) => (
-              <div key={s.step} className="flex items-start gap-3 text-xs text-[#202522]/85">
-                <span className="w-5 h-5 rounded-full bg-[#173F35] text-white flex items-center justify-center font-bold text-[0.7rem] flex-shrink-0 mt-0.5">
-                  {s.step}
-                </span>
-                <span>{s.text}</span>
-              </div>
-            ))}
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <a
-              href={`https://wa.me/${WHATSAPP_NUMBER}?text=${buildWhatsAppMessage()}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-whatsapp btn-lg w-full sm:w-auto flex items-center justify-center gap-2"
-            >
-              <MessageCircle className="w-5 h-5" />
-              <span>WhatsApp Tidy Up</span>
-            </a>
-            <Link href="/" className="btn btn-secondary btn-lg w-full sm:w-auto text-center">
-              Back to Home
-            </Link>
-          </div>
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="max-w-2xl mx-auto pt-4"
+      >
+        {/* Check mark */}
+        <div className="w-10 h-10 bg-[#173F35] flex items-center justify-center mb-8">
+          <Check className="w-5 h-5 text-white stroke-[3]" />
         </div>
-      </div>
+
+        <h1 className="type-h1 text-[#173F35] mb-4">Request received.</h1>
+        <p className="type-body mb-10">
+          Thanks for choosing Tidy Up. We&rsquo;ve received your quote request for{" "}
+          <strong className="text-[#202522]">{selectedServices.join(", ")}</strong> in {city}, {district}.
+        </p>
+
+        {/* What happens next */}
+        <div className="border-t border-[rgba(32,37,34,0.12)]">
+          <p className="type-label py-4 border-b border-[rgba(32,37,34,0.12)]">WHAT HAPPENS NEXT</p>
+          {[
+            "We review your property requirements.",
+            "We'll contact you via WhatsApp or phone if more details are needed.",
+            "We'll arrange an inspection when required for complex or large spaces.",
+            "We confirm your itemised quotation.",
+            "We schedule your cleaning team at the agreed date.",
+          ].map((item, i) => (
+            <div key={i} className="flex items-start gap-4 py-4 border-b border-[rgba(32,37,34,0.08)]">
+              <span className="font-mono text-xs font-bold text-[#202522]/30 mt-0.5 w-5 flex-shrink-0">
+                0{i + 1}
+              </span>
+              <span className="text-sm text-[#202522]/70">{item}</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-10 flex flex-wrap gap-4">
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-primary"
+          >
+            WHATSAPP TIDY UP →
+          </a>
+          <Link href="/" className="btn btn-secondary">
+            BACK TO HOME
+          </Link>
+        </div>
+      </motion.div>
     );
   }
 
+  /* ─── WIZARD ──────────────────────────────────────────── */
   return (
-    <div className="container py-12 md:py-16">
-      {/* Top Breadcrumb */}
-      <Link
-        href="/"
-        className="inline-flex items-center gap-2 text-sm font-semibold text-[#173F35] hover:text-[#7FA69A] mb-6 transition-colors"
-      >
-        <ArrowLeft className="w-4 h-4" />
-        <span>Back to homepage</span>
-      </Link>
+    <div className="max-w-2xl mx-auto pt-4">
 
-      {/* Title */}
-      <div className="max-w-2xl mb-8">
-        <p className="label-sm mb-2">Request a Quote</p>
-        <h1 className="heading-xl text-[#173F35] mb-3">
-          Tell us what you need cleaned.
-        </h1>
-        <p className="body-md text-[#202522]/80">
-          Every space is different. Tell us about your property and we'll review the details and arrange the next step.
-        </p>
+      {/* Header */}
+      <div className="mb-10">
+        <p className="type-label mb-2">GET A QUOTE</p>
+        <h1 className="type-h2 text-[#173F35]">Your quote request</h1>
       </div>
 
-      {/* Progress Bar Container */}
-      <div className="max-w-3xl mb-8 bg-white p-4 rounded-xl border border-[rgba(23,63,53,0.08)] shadow-2xs">
-        <div className="flex items-center justify-between text-xs font-bold text-[#173F35] uppercase tracking-wider mb-2">
-          <span>Your Quote Request</span>
-          <span>Step {currentStep} of 8</span>
+      {/* Progress */}
+      <div className="mb-10">
+        <div className="flex items-center justify-between mb-2">
+          <span className="type-label">STEP {step} OF {TOTAL_STEPS}</span>
+          <span className="type-label">{Math.round((step / TOTAL_STEPS) * 100)}%</span>
         </div>
-        <div className="w-full h-2 bg-[#F8F7F2] rounded-full overflow-hidden">
-          <div
-            className="h-full bg-[#173F35] transition-all duration-300 rounded-full"
-            style={{ width: `${(currentStep / 8) * 100}%` }}
+        <div className="w-full h-px bg-[rgba(32,37,34,0.12)] relative">
+          <motion.div
+            className="absolute top-0 left-0 h-px bg-[#173F35]"
+            initial={{ width: 0 }}
+            animate={{ width: `${(step / TOTAL_STEPS) * 100}%` }}
+            transition={{ duration: 0.3 }}
           />
         </div>
       </div>
 
-      {/* Multi-Step Wizard Container */}
-      <div className="max-w-3xl bg-white p-6 sm:p-10 rounded-2xl border border-[rgba(23,63,53,0.1)] shadow-md">
-        <form onSubmit={handleSubmit} noValidate>
+      <form onSubmit={handleSubmit}>
+        <AnimatePresence mode="wait">
 
-          {/* STEP 1: Location */}
-          {currentStep === 1 && (
-            <div className="space-y-6">
-              <div className="flex items-center gap-3 pb-3 border-b border-[rgba(23,63,53,0.08)]">
-                <MapPin className="w-5 h-5 text-[#173F35]" />
-                <h2 className="heading-md text-[#173F35] font-bold">
-                  Step 1: Where is the property?
-                </h2>
+          {/* STEP 1 — LOCATION */}
+          {step === 1 && (
+            <motion.div
+              key="step1"
+              initial={{ opacity: 0, x: 12 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -12 }}
+              className="space-y-6"
+            >
+              <div className="pb-4 border-b border-[rgba(32,37,34,0.12)]">
+                <h2 className="type-h3 text-[#202522]">Where is the space?</h2>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="form-group">
-                  <label htmlFor="district" className="form-label">
-                    District (Sri Lanka) <span className="text-[#C0392B]">*</span>
-                  </label>
-                  <select
-                    id="district"
-                    name="district"
-                    className="form-select"
-                    value={form.district}
-                    onChange={handleChange}
-                  >
-                    <option value="">Select District</option>
-                    {[
-                      "Colombo", "Gampaha", "Kalutara", "Kandy", "Matale", "Nuwara Eliya",
-                      "Galle", "Matara", "Hambantota", "Jaffna", "Kilinochchi", "Mannar",
-                      "Vavuniya", "Mullaitivu", "Batticaloa", "Ampara", "Trincomalee",
-                      "Kurunegala", "Puttalam", "Anuradhapura", "Polonnaruwa", "Badulla",
-                      "Moneragala", "Ratnapura", "Kegalle"
-                    ].map((d) => (
-                      <option key={d} value={d}>{d}</option>
-                    ))}
+                  <label className="form-label">District</label>
+                  <select value={district} onChange={(e) => setDistrict(e.target.value)} className="form-select">
+                    {districts.map((d) => <option key={d} value={d}>{d} District</option>)}
                   </select>
-                  {errors.district && <span className="form-error">{errors.district}</span>}
                 </div>
-
                 <div className="form-group">
-                  <label htmlFor="city" className="form-label">
-                    City / Town <span className="text-[#C0392B]">*</span>
-                  </label>
+                  <label className="form-label">City / Town *</label>
                   <input
-                    id="city"
-                    name="city"
                     type="text"
-                    placeholder="e.g. Nugegoda, Kandy Town, Galle Fort..."
+                    placeholder="e.g. Nugegoda, Kandy Town"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
                     className="form-input"
-                    value={form.city}
-                    onChange={handleChange}
                   />
-                  {errors.city && <span className="form-error">{errors.city}</span>}
-                </div>
-
-                <div className="form-group sm:col-span-2">
-                  <label htmlFor="address" className="form-label">
-                    Street Address / House Name (Optional)
-                  </label>
-                  <input
-                    id="address"
-                    name="address"
-                    type="text"
-                    placeholder="e.g. No. 12, Temple Road"
-                    className="form-input"
-                    value={form.address}
-                    onChange={handleChange}
-                  />
+                  {errors.city && <p className="form-error">{errors.city}</p>}
                 </div>
               </div>
-            </div>
+
+              <div className="form-group">
+                <label className="form-label">Street Address <span className="font-normal text-[#202522]/40">(optional)</span></label>
+                <input
+                  type="text"
+                  placeholder="e.g. No. 45, Main Street"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  className="form-input"
+                />
+              </div>
+            </motion.div>
           )}
 
-          {/* STEP 2: Property Type */}
-          {currentStep === 2 && (
-            <div className="space-y-6">
-              <div className="flex items-center gap-3 pb-3 border-b border-[rgba(23,63,53,0.08)]">
-                <Building className="w-5 h-5 text-[#173F35]" />
-                <h2 className="heading-md text-[#173F35] font-bold">
-                  Step 2: What type of space is it?
-                </h2>
+          {/* STEP 2 — SPACE TYPE */}
+          {step === 2 && (
+            <motion.div
+              key="step2"
+              initial={{ opacity: 0, x: 12 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -12 }}
+              className="space-y-6"
+            >
+              <div className="pb-4 border-b border-[rgba(32,37,34,0.12)]">
+                <h2 className="type-h3 text-[#202522]">What kind of space?</h2>
               </div>
 
-              {errors.propertyType && <p className="form-error">{errors.propertyType}</p>}
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                {propertyTypes.map((type) => {
-                  const isSelected = form.propertyType === type;
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {spaceTypes.map((st) => {
+                  const isSelected = spaceType === st;
                   return (
                     <button
+                      key={st}
                       type="button"
-                      key={type}
-                      onClick={() => {
-                        setForm((prev) => ({ ...prev, propertyType: type }));
-                        setErrors((prev) => ({ ...prev, propertyType: "" }));
-                      }}
-                      className={`p-4 rounded-xl border text-center text-sm font-semibold transition-all cursor-pointer flex flex-col items-center justify-center gap-2 ${
+                      onClick={() => setSpaceType(st)}
+                      className={`py-3 px-3 text-xs font-bold uppercase tracking-wide border transition-colors cursor-pointer ${
                         isSelected
-                          ? "bg-[#173F35] text-white border-[#173F35] shadow-xs"
-                          : "bg-[#F8F7F2] text-[#202522] border-[rgba(23,63,53,0.12)] hover:border-[#173F35]/40"
+                          ? "bg-[#173F35] text-white border-[#173F35]"
+                          : "bg-white text-[#202522] border-[rgba(32,37,34,0.15)] hover:border-[#173F35]"
                       }`}
+                      style={{ borderRadius: "4px" }}
                     >
-                      <span>{type}</span>
+                      {st}
                     </button>
                   );
                 })}
               </div>
-            </div>
+            </motion.div>
           )}
 
-          {/* STEP 3: Services Selection */}
-          {currentStep === 3 && (
-            <div className="space-y-6">
-              <div className="flex items-center gap-3 pb-3 border-b border-[rgba(23,63,53,0.08)]">
-                <Sparkles className="w-5 h-5 text-[#173F35]" />
-                <h2 className="heading-md text-[#173F35] font-bold">
-                  Step 3: What do you need cleaned?
-                </h2>
+          {/* STEP 3 — SERVICES */}
+          {step === 3 && (
+            <motion.div
+              key="step3"
+              initial={{ opacity: 0, x: 12 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -12 }}
+              className="space-y-6"
+            >
+              <div className="pb-4 border-b border-[rgba(32,37,34,0.12)] flex items-center justify-between">
+                <h2 className="type-h3 text-[#202522]">What do you need?</h2>
+                <span className="type-label">Select all that apply</span>
               </div>
-
-              <p className="text-xs text-[#202522]/70">
-                Select all services that apply to your cleaning request.
-              </p>
 
               {errors.services && <p className="form-error">{errors.services}</p>}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                {availableServices.map((serviceName) => {
-                  const isSelected = form.services.includes(serviceName);
+              <div className="border-t border-[rgba(32,37,34,0.08)]">
+                {catalogServices.map((srv) => {
+                  const isSelected = selectedServices.includes(srv);
                   return (
                     <button
+                      key={srv}
                       type="button"
-                      key={serviceName}
-                      onClick={() => handleServiceToggle(serviceName)}
-                      className={`p-3 rounded-xl border text-left text-xs font-semibold transition-all flex items-center justify-between cursor-pointer ${
+                      onClick={() => toggleService(srv)}
+                      className={`w-full flex items-center justify-between py-3.5 border-b border-[rgba(32,37,34,0.08)] text-sm font-medium cursor-pointer bg-transparent transition-colors text-left ${
                         isSelected
-                          ? "bg-[#173F35] text-white border-[#173F35]"
-                          : "bg-[#F8F7F2] text-[#202522] border-[rgba(23,63,53,0.12)] hover:border-[#173F35]/40"
+                          ? "text-[#173F35]"
+                          : "text-[#202522] hover:text-[#173F35]"
                       }`}
                     >
-                      <span>{serviceName}</span>
-                      <div
-                        className={`w-4 h-4 rounded flex items-center justify-center border transition-colors ${
-                          isSelected ? "bg-white text-[#173F35] border-white" : "border-[rgba(23,63,53,0.3)]"
+                      <span>{srv}</span>
+                      <span
+                        className={`w-4 h-4 border flex-shrink-0 flex items-center justify-center transition-colors ${
+                          isSelected
+                            ? "bg-[#173F35] border-[#173F35]"
+                            : "border-[rgba(32,37,34,0.25)]"
                         }`}
+                        style={{ borderRadius: "2px" }}
                       >
-                        {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
-                      </div>
+                        {isSelected && <Check className="w-2.5 h-2.5 text-white stroke-[3]" />}
+                      </span>
                     </button>
                   );
                 })}
               </div>
-            </div>
+            </motion.div>
           )}
 
-          {/* STEP 4: Space Details */}
-          {currentStep === 4 && (
-            <div className="space-y-6">
-              <div className="flex items-center gap-3 pb-3 border-b border-[rgba(23,63,53,0.08)]">
-                <Building className="w-5 h-5 text-[#173F35]" />
-                <h2 className="heading-md text-[#173F35] font-bold">
-                  Step 4: Tell us about the space
-                </h2>
+          {/* STEP 4 — SPACE DETAILS */}
+          {step === 4 && (
+            <motion.div
+              key="step4"
+              initial={{ opacity: 0, x: 12 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -12 }}
+              className="space-y-6"
+            >
+              <div className="pb-4 border-b border-[rgba(32,37,34,0.12)]">
+                <h2 className="type-h3 text-[#202522]">Tell us about the space.</h2>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="form-group">
-                  <label htmlFor="rooms" className="form-label">
-                    Bedrooms / Main Rooms
-                  </label>
-                  <select
-                    id="rooms"
-                    name="rooms"
-                    className="form-select"
-                    value={form.rooms}
-                    onChange={handleChange}
-                  >
-                    <option value="">Select</option>
-                    {["1", "2", "3", "4", "5", "6+"].map((n) => (
-                      <option key={n} value={n}>{n} Rooms</option>
-                    ))}
+                  <label className="form-label">Bedrooms</label>
+                  <select value={bedrooms} onChange={(e) => setBedrooms(e.target.value)} className="form-select">
+                    <option>1 Bedroom</option>
+                    <option>2 Bedrooms</option>
+                    <option>3 Bedrooms</option>
+                    <option>4 Bedrooms</option>
+                    <option>5+ Bedrooms</option>
+                    <option>N/A (Commercial)</option>
                   </select>
                 </div>
-
                 <div className="form-group">
-                  <label htmlFor="bathrooms" className="form-label">
-                    Bathrooms
-                  </label>
-                  <select
-                    id="bathrooms"
-                    name="bathrooms"
-                    className="form-select"
-                    value={form.bathrooms}
-                    onChange={handleChange}
-                  >
-                    <option value="">Select</option>
-                    {["1", "2", "3", "4", "5+"].map((n) => (
-                      <option key={n} value={n}>{n} Bathrooms</option>
-                    ))}
+                  <label className="form-label">Bathrooms</label>
+                  <select value={bathrooms} onChange={(e) => setBathrooms(e.target.value)} className="form-select">
+                    <option>1 Bathroom</option>
+                    <option>2 Bathrooms</option>
+                    <option>3 Bathrooms</option>
+                    <option>4+ Bathrooms</option>
                   </select>
                 </div>
-
                 <div className="form-group">
-                  <label htmlFor="size" className="form-label">
-                    Approximate Size
-                  </label>
+                  <label className="form-label">Approx. Size <span className="font-normal text-[#202522]/40">(optional)</span></label>
                   <input
-                    id="size"
-                    name="size"
                     type="text"
-                    placeholder="e.g. 1,500 sq ft"
+                    placeholder="e.g. 1200 sq ft"
+                    value={approxSize}
+                    onChange={(e) => setApproxSize(e.target.value)}
                     className="form-input"
-                    value={form.size}
-                    onChange={handleChange}
-                  />
-                </div>
-
-                <div className="form-group sm:col-span-3">
-                  <label htmlFor="additionalDetails" className="form-label">
-                    Additional Details or Special Instructions
-                  </label>
-                  <textarea
-                    id="additionalDetails"
-                    name="additionalDetails"
-                    className="form-textarea"
-                    rows={4}
-                    placeholder="Tell us about specific focus areas, condition of the property, or access instructions..."
-                    value={form.additionalDetails}
-                    onChange={handleChange}
                   />
                 </div>
               </div>
-            </div>
+
+              <div className="form-group">
+                <label className="form-label">Additional Notes <span className="font-normal text-[#202522]/40">(optional)</span></label>
+                <textarea
+                  placeholder="e.g. Focus on kitchen, pet hair removal, please bring your own equipment..."
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  className="form-textarea"
+                />
+              </div>
+            </motion.div>
           )}
 
-          {/* STEP 5: Schedule */}
-          {currentStep === 5 && (
-            <div className="space-y-6">
-              <div className="flex items-center gap-3 pb-3 border-b border-[rgba(23,63,53,0.08)]">
-                <Calendar className="w-5 h-5 text-[#173F35]" />
-                <h2 className="heading-md text-[#173F35] font-bold">
-                  Step 5: When do you need us?
-                </h2>
+          {/* STEP 5 — SCHEDULE */}
+          {step === 5 && (
+            <motion.div
+              key="step5"
+              initial={{ opacity: 0, x: 12 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -12 }}
+              className="space-y-6"
+            >
+              <div className="pb-4 border-b border-[rgba(32,37,34,0.12)]">
+                <h2 className="type-h3 text-[#202522]">When works for you?</h2>
+                <p className="text-sm text-[#202522]/50 mt-1">Optional — we can confirm the date after quoting.</p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="form-group">
-                  <label htmlFor="preferredDate" className="form-label">
-                    Preferred Date (Optional)
-                  </label>
+                  <label className="form-label">Preferred Date</label>
                   <input
-                    id="preferredDate"
-                    name="preferredDate"
                     type="date"
-                    min={new Date().toISOString().split("T")[0]}
+                    value={preferredDate}
+                    onChange={(e) => setPreferredDate(e.target.value)}
                     className="form-input"
-                    value={form.preferredDate}
-                    onChange={handleChange}
                   />
                 </div>
-
                 <div className="form-group">
-                  <label htmlFor="preferredTime" className="form-label">
-                    Preferred Time Window
-                  </label>
-                  <select
-                    id="preferredTime"
-                    name="preferredTime"
-                    className="form-select"
-                    value={form.preferredTime}
-                    onChange={handleChange}
-                  >
-                    <option value="">Select Time</option>
-                    <option value="Morning (8 AM - 12 PM)">Morning (8 AM - 12 PM)</option>
-                    <option value="Afternoon (12 PM - 4 PM)">Afternoon (12 PM - 4 PM)</option>
-                    <option value="Flexible">Flexible</option>
+                  <label className="form-label">Preferred Time</label>
+                  <select value={preferredTime} onChange={(e) => setPreferredTime(e.target.value)} className="form-select">
+                    <option>Morning (8am – 12pm)</option>
+                    <option>Afternoon (12pm – 4pm)</option>
+                    <option>Flexible / Anytime</option>
                   </select>
                 </div>
               </div>
-            </div>
+            </motion.div>
           )}
 
-          {/* STEP 6: Photos */}
-          {currentStep === 6 && (
-            <div className="space-y-6">
-              <div className="flex items-center gap-3 pb-3 border-b border-[rgba(23,63,53,0.08)]">
-                <Camera className="w-5 h-5 text-[#173F35]" />
-                <h2 className="heading-md text-[#173F35] font-bold">
-                  Step 6: Show us the space (Optional)
-                </h2>
+          {/* STEP 6 — PHOTOS */}
+          {step === 6 && (
+            <motion.div
+              key="step6"
+              initial={{ opacity: 0, x: 12 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -12 }}
+              className="space-y-6"
+            >
+              <div className="pb-4 border-b border-[rgba(32,37,34,0.12)] flex items-center justify-between">
+                <h2 className="type-h3 text-[#202522]">Share photos of the space.</h2>
+                <span className="type-label">Optional</span>
               </div>
 
-              <div className="p-4 rounded-xl bg-[#F8F7F2] border border-[rgba(23,63,53,0.08)] flex items-start gap-3">
-                <Info className="w-5 h-5 text-[#173F35] flex-shrink-0 mt-0.5" />
-                <p className="text-xs text-[#202522]/80 leading-relaxed">
-                  Photos of the kitchen, bathrooms, living areas or bedrooms help us understand the condition and prepare an accurate quotation.
-                </p>
-              </div>
+              <p className="text-sm text-[#202522]/60 leading-relaxed">
+                Photos help us understand the space and prepare a more accurate quote. You can also share them via WhatsApp after submitting.
+              </p>
 
-              <div className="flex flex-col gap-4">
+              {/* Upload area */}
+              <div
+                className="border border-dashed border-[rgba(32,37,34,0.2)] bg-white p-10 text-center space-y-4"
+                style={{ borderRadius: "4px" }}
+              >
+                <p className="text-sm font-bold text-[#202522]">Drag & drop photos or click to select</p>
                 <button
                   type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="btn btn-secondary btn-md inline-flex items-center gap-2 self-start cursor-pointer"
+                  onClick={() => setPhotos([...photos, `photo_${photos.length + 1}.jpg`])}
+                  className="btn btn-secondary btn-sm"
                 >
-                  <Upload className="w-4 h-4" />
-                  <span>Add Photos</span>
+                  + ADD PHOTO
                 </button>
+                {photos.length > 0 && (
+                  <div className="pt-2 space-y-1">
+                    {photos.map((p, i) => (
+                      <p key={i} className="text-xs text-[#202522]/60">{p}</p>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          )}
 
+          {/* STEP 7 — CONTACT */}
+          {step === 7 && (
+            <motion.div
+              key="step7"
+              initial={{ opacity: 0, x: 12 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -12 }}
+              className="space-y-6"
+            >
+              <div className="pb-4 border-b border-[rgba(32,37,34,0.12)]">
+                <h2 className="type-h3 text-[#202522]">Your details.</h2>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Full Name *</label>
                 <input
-                  type="file"
-                  ref={fileInputRef}
-                  onChange={handleFileChange}
-                  multiple
-                  accept="image/*"
-                  className="hidden"
+                  type="text"
+                  placeholder="e.g. Kamani Perera"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  className="form-input"
                 />
-
-                {form.photos.length > 0 && (
-                  <div>
-                    <span className="badge mb-3">{form.photos.length} photos selected</span>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                      {form.photos.map((file, idx) => (
-                        <div
-                          key={idx}
-                          className="p-3 rounded-xl bg-[#F8F7F2] border border-[rgba(23,63,53,0.12)] flex items-center justify-between text-xs text-[#202522]"
-                        >
-                          <span className="truncate max-w-[120px] font-medium">{file.name}</span>
-                          <button
-                            type="button"
-                            onClick={() => removePhoto(idx)}
-                            className="text-[#C0392B] hover:text-[#962d22] p-1 cursor-pointer"
-                            title="Remove image"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* STEP 7: Contact Details */}
-          {currentStep === 7 && (
-            <div className="space-y-6">
-              <div className="flex items-center gap-3 pb-3 border-b border-[rgba(23,63,53,0.08)]">
-                <User className="w-5 h-5 text-[#173F35]" />
-                <h2 className="heading-md text-[#173F35] font-bold">
-                  Step 7: Your Contact Details
-                </h2>
+                {errors.fullName && <p className="form-error">{errors.fullName}</p>}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div className="form-group sm:col-span-2">
-                  <label htmlFor="name" className="form-label">
-                    Full Name <span className="text-[#C0392B]">*</span>
-                  </label>
-                  <input
-                    id="name"
-                    name="name"
-                    type="text"
-                    required
-                    placeholder="e.g. Kasun Kalhara"
-                    className="form-input"
-                    value={form.name}
-                    onChange={handleChange}
-                  />
-                  {errors.name && <span className="form-error">{errors.name}</span>}
-                </div>
-
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="form-group">
-                  <label htmlFor="phone" className="form-label">
-                    Phone / WhatsApp Number <span className="text-[#C0392B]">*</span>
-                  </label>
+                  <label className="form-label">Phone / WhatsApp *</label>
                   <input
-                    id="phone"
-                    name="phone"
                     type="tel"
-                    required
                     placeholder="e.g. 077 123 4567"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
                     className="form-input"
-                    value={form.phone}
-                    onChange={handleChange}
                   />
-                  {errors.phone && <span className="form-error">{errors.phone}</span>}
+                  {errors.phone && <p className="form-error">{errors.phone}</p>}
                 </div>
-
                 <div className="form-group">
-                  <label htmlFor="email" className="form-label">
-                    Email Address (Optional)
-                  </label>
+                  <label className="form-label">Email <span className="font-normal text-[#202522]/40">(optional)</span></label>
                   <input
-                    id="email"
-                    name="email"
                     type="email"
-                    placeholder="e.g. name@example.lk"
+                    placeholder="e.g. name@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                     className="form-input"
-                    value={form.email}
-                    onChange={handleChange}
                   />
                 </div>
               </div>
-            </div>
+
+              {/* Summary */}
+              <div className="border-t border-[rgba(32,37,34,0.12)] pt-6 space-y-2">
+                <p className="type-label mb-3">YOUR REQUEST SUMMARY</p>
+                <p className="text-sm text-[#202522]/70"><strong className="text-[#202522]">Location:</strong> {city}, {district}</p>
+                <p className="text-sm text-[#202522]/70"><strong className="text-[#202522]">Space:</strong> {spaceType} — {bedrooms}, {bathrooms}</p>
+                <p className="text-sm text-[#202522]/70"><strong className="text-[#202522]">Services:</strong> {selectedServices.join(", ")}</p>
+              </div>
+            </motion.div>
           )}
 
-          {/* STEP 8: Review & Confirm */}
-          {currentStep === 8 && (
-            <div className="space-y-6">
-              <div className="flex items-center gap-3 pb-3 border-b border-[rgba(23,63,53,0.08)]">
-                <CheckCircle2 className="w-5 h-5 text-[#173F35]" />
-                <h2 className="heading-md text-[#173F35] font-bold">
-                  Step 8: Review Your Request
-                </h2>
-              </div>
+        </AnimatePresence>
 
-              <div className="p-6 rounded-2xl bg-[#F8F7F2] border border-[rgba(23,63,53,0.08)] space-y-4 text-sm text-[#202522]">
-                <div className="flex justify-between border-b border-[rgba(23,63,53,0.08)] pb-2">
-                  <span className="font-semibold text-[#173F35]">Contact:</span>
-                  <span>{form.name} ({form.phone})</span>
-                </div>
-
-                <div className="flex justify-between border-b border-[rgba(23,63,53,0.08)] pb-2">
-                  <span className="font-semibold text-[#173F35]">Location:</span>
-                  <span>{form.city}, {form.district}</span>
-                </div>
-
-                <div className="flex justify-between border-b border-[rgba(23,63,53,0.08)] pb-2">
-                  <span className="font-semibold text-[#173F35]">Property:</span>
-                  <span>{form.propertyType} {form.rooms ? `(${form.rooms} rooms)` : ""}</span>
-                </div>
-
-                <div className="flex justify-between border-b border-[rgba(23,63,53,0.08)] pb-2">
-                  <span className="font-semibold text-[#173F35]">Services:</span>
-                  <span className="font-bold text-[#173F35]">{form.services.join(", ")}</span>
-                </div>
-
-                {form.preferredDate && (
-                  <div className="flex justify-between border-b border-[rgba(23,63,53,0.08)] pb-2">
-                    <span className="font-semibold text-[#173F35]">Schedule:</span>
-                    <span>{form.preferredDate} {form.preferredTime}</span>
-                  </div>
-                )}
-
-                {form.photos.length > 0 && (
-                  <div className="flex justify-between">
-                    <span className="font-semibold text-[#173F35]">Photos Attached:</span>
-                    <span>{form.photos.length} photos</span>
-                  </div>
-                )}
-              </div>
-
-              <div className="p-4 rounded-xl bg-white border border-[rgba(23,63,53,0.1)] text-xs text-[#202522]/80 leading-relaxed">
-                <strong>Pricing &amp; Inspection Note:</strong> Final pricing depends on property size, condition, and scope. For larger jobs, we may arrange an inspection before confirming the final quote. No payment is charged now.
-              </div>
-            </div>
+        {/* Navigation */}
+        <div className="flex items-center justify-between pt-10 mt-10 border-t border-[rgba(32,37,34,0.12)]">
+          {step > 1 ? (
+            <button
+              type="button"
+              onClick={handlePrev}
+              className="btn btn-secondary btn-sm"
+            >
+              ← BACK
+            </button>
+          ) : (
+            <div />
           )}
 
-          {/* Navigation Buttons */}
-          <div className="mt-8 pt-6 border-t border-[rgba(23,63,53,0.1)] flex items-center justify-between gap-4">
-            {currentStep > 1 ? (
-              <button
-                type="button"
-                onClick={handlePrevStep}
-                className="btn btn-secondary btn-md flex items-center gap-1"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                <span>Previous Step</span>
-              </button>
-            ) : (
-              <div />
-            )}
-
-            {currentStep < 8 ? (
-              <button
-                type="button"
-                onClick={handleNextStep}
-                className="btn btn-primary btn-md flex items-center gap-1 cursor-pointer"
-              >
-                <span>Continue</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            ) : (
-              <button
-                type="submit"
-                className="btn btn-primary btn-lg flex items-center gap-2 font-bold cursor-pointer"
-              >
-                <span>Submit Quote Request</span>
-                <Check className="w-5 h-5 stroke-[2.5]" />
-              </button>
-            )}
-          </div>
-
-        </form>
-      </div>
+          {step < TOTAL_STEPS ? (
+            <button
+              type="button"
+              onClick={handleNext}
+              className="btn btn-primary"
+            >
+              CONTINUE →
+            </button>
+          ) : (
+            <button type="submit" className="btn btn-primary btn-lg">
+              REQUEST A QUOTE →
+            </button>
+          )}
+        </div>
+      </form>
     </div>
   );
 }
@@ -833,13 +558,16 @@ export default function QuotePage() {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-[#F8F7F2] pt-16 pb-mobile-cta">
-        <Suspense fallback={<div className="container py-20 text-center">Loading request form...</div>}>
-          <QuoteFormWizard />
+      <main className="flex-1 container pt-28 pb-20 min-h-[80vh]" id="main-content">
+        <Suspense fallback={
+          <div className="py-20 text-center">
+            <p className="type-label">Loading...</p>
+          </div>
+        }>
+          <QuoteContent />
         </Suspense>
       </main>
       <Footer />
-      <MobileBottomCTA />
     </>
   );
 }

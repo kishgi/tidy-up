@@ -1,6 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
-import { Check, MessageCircle, MapPin } from "lucide-react";
+import { motion, Variants } from "framer-motion";
 
 const WHATSAPP_NUMBER =
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "94771234567";
@@ -10,124 +12,122 @@ const WHATSAPP_MESSAGE = encodeURIComponent(
 );
 const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${WHATSAPP_MESSAGE}`;
 
-const trustPoints = [
-  "Islandwide service",
-  "Transparent quotations",
-  "Professional cleaning",
-];
+const containerVariants: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.1, delayChildren: 0.05 } },
+};
+
+const fadeUp: Variants = {
+  hidden: { opacity: 0, y: 24 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
+};
+
+const fadeIn: Variants = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { duration: 0.8 } },
+};
 
 export default function Hero() {
   return (
     <section
-      className="relative w-full overflow-hidden"
-      style={{ minHeight: "clamp(600px, 88vh, 900px)" }}
       aria-label="Hero"
+      className="relative w-full bg-[#F8F7F2] overflow-hidden"
+      style={{ minHeight: "100svh" }}
     >
-      {/* Full-bleed background image */}
-      <div className="absolute inset-0 z-0">
+      {/* ── RIGHT: FULL-HEIGHT IMAGE (Absolute on desktop to touch right screen edge) ── */}
+      <motion.div
+        className="relative w-full lg:absolute lg:right-0 lg:top-0 lg:bottom-0 lg:w-1/2 h-[70vw] lg:h-full min-h-[380px]"
+        variants={fadeIn}
+        initial="hidden"
+        animate="visible"
+      >
         <Image
           src="/images/hero.png"
-          alt=""
-          aria-hidden="true"
+          alt="A beautifully clean, light-filled home interior — the result of professional Tidy Up cleaning"
           fill
           priority
           quality={90}
-          sizes="100vw"
+          sizes="(max-width: 1024px) 100vw, 50vw"
           className="object-cover object-center"
         />
-        {/* Dark overlay for legibility — deep forest tint, not pure black */}
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(105deg, rgba(255,255,255,0.97) 0%, rgba(255,255,255,0.90) 40%, rgba(255,255,255,0.65) 70%, rgba(255,255,255,0.20) 100%)",
-          }}
-        />
-      </div>
+      </motion.div>
 
-      {/* Content — constrained to max-width container, left-aligned */}
-      <div
-        className="container relative z-10 flex flex-col justify-center"
-        style={{
-          minHeight: "clamp(600px, 88vh, 900px)",
-          paddingTop: "7rem",
-          paddingBottom: "5rem",
-        }}
-      >
-        <div className="max-w-2xl">
-          {/* Location badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#173F35]/15 bg-[#173F35]/8 text-[#173F35] text-xs font-bold tracking-wider uppercase mb-8">
-            <MapPin className="w-3.5 h-3.5 text-[#7FA69A]" />
-            <span>Serving Customers Across Sri Lanka</span>
-          </div>
-
-          {/* Headline */}
-          <h1
-            className="heading-display text-[#173F35] mb-6"
-            style={{
-              fontSize: "clamp(2.75rem, 5.5vw, 4.5rem)",
-              lineHeight: 1.08,
-              letterSpacing: "-0.03em",
-            }}
+      {/* ── LEFT: TEXT BLOCK (Inside container to match navbar padding exactly) ── */}
+      <div className="container relative z-10 min-h-[100svh] flex flex-col justify-between pointer-events-none">
+        <motion.div
+          className="w-full lg:w-1/2 flex-1 flex flex-col justify-between pt-24 pb-8 lg:pt-28 lg:pb-12 lg:pr-12 pointer-events-auto"
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+        >
+          {/* Eyebrow */}
+          <motion.p
+            variants={fadeUp}
+            className="type-label text-[#202522]/50 mb-auto pt-4"
           >
-            Your space.
-            <br />
-            <span className="text-[#7FA69A]">Properly</span> cared for.
-          </h1>
+            TIDY UP&nbsp;&nbsp;/&nbsp;&nbsp;CLEANING
+            SERVICES&nbsp;&nbsp;/&nbsp;&nbsp;SRI LANKA
+          </motion.p>
 
-          {/* Supporting copy */}
-          <p
-            className="body-lg text-[#202522]/85 mb-10"
-            style={{
-              fontSize: "clamp(1.0625rem, 1.8vw, 1.25rem)",
-              lineHeight: 1.65,
-              maxWidth: "34rem",
-            }}
-          >
-            Professional cleaning services for homes, businesses and spaces
-            across Sri Lanka.
-          </p>
-
-          {/* CTAs */}
-          <div className="flex flex-wrap items-center gap-4 mb-12">
-            <Link
-              href="/quote"
-              className="btn btn-primary btn-lg shadow-sm"
-              id="hero-get-quote"
+          {/* Main Headline */}
+          <div className="py-8 lg:py-0 lg:my-auto">
+            <motion.h1
+              variants={fadeUp}
+              className="type-display text-[#173F35] leading-none"
             >
-              Get a Quote →
-            </Link>
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-whatsapp btn-lg flex items-center gap-2.5 shadow-sm"
-              id="hero-whatsapp"
+              YOUR
+              <br />
+              SPACE.
+            </motion.h1>
+            <motion.p
+              variants={fadeUp}
+              className="type-display text-[#202522] leading-none mt-1"
             >
-              <MessageCircle className="w-5 h-5" />
-              <span>WhatsApp Us</span>
-            </a>
-          </div>
+              PROPERLY
+              <br />
+              CARED FOR.
+            </motion.p>
 
-          {/* Trust badges */}
-          <div
-            className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-6 border-t border-[#173F35]/15"
-          >
-            {trustPoints.map((point) => (
-              <div
-                key={point}
-                className="flex items-center gap-2 text-sm font-medium text-[#202522]/85"
+            <motion.p
+              variants={fadeUp}
+              className="mt-6 max-w-md text-base text-[#202522]/70 leading-relaxed"
+            >
+              Professional cleaning for homes, businesses and spaces across Sri
+              Lanka.
+            </motion.p>
+
+            <motion.div
+              variants={fadeUp}
+              className="mt-8 flex flex-wrap items-center gap-4"
+            >
+              <Link
+                href="/quote"
+                className="btn btn-primary btn-lg"
+                id="hero-get-quote"
               >
-                <div
-                  className="w-4 h-4 rounded-full bg-[#173F35] text-white flex items-center justify-center flex-shrink-0"
-                >
-                  <Check className="w-2.5 h-2.5 stroke-[3]" />
-                </div>
-                <span>{point}</span>
-              </div>
-            ))}
+                GET A QUOTE →
+              </Link>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm font-bold uppercase tracking-wider text-[#173F35] underline-offset-4 hover:underline transition-all"
+                id="hero-whatsapp"
+              >
+                WhatsApp Us
+              </a>
+            </motion.div>
           </div>
-        </div>
+
+          {/* Bottom info bar */}
+          <motion.p
+            variants={fadeUp}
+            className="type-label text-[#202522]/40 tracking-widest pb-4 pt-5"
+          >
+            ISLANDWIDE
+            SERVICE&nbsp;&nbsp;·&nbsp;&nbsp;RESIDENTIAL&nbsp;&nbsp;·&nbsp;&nbsp;COMMERCIAL&nbsp;&nbsp;·&nbsp;&nbsp;SPECIALIZED
+          </motion.p>
+        </motion.div>
       </div>
     </section>
   );

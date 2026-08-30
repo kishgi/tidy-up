@@ -1,150 +1,146 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { Plus, Minus, MessageCircle } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 
 interface FAQItem {
-  id: string;
   question: string;
   answer: string;
 }
 
 const faqs: FAQItem[] = [
   {
-    id: "pricing",
-    question: "How does Tidy Up pricing work?",
-    answer:
-      "Final pricing depends on property size, condition, location and your specific cleaning requirements. Every space is unique, so we provide custom quotations rather than blind fixed rates.",
+    question: "How much does cleaning cost?",
+    answer: "Costs vary depending on the size, condition, location and type of service required. We provide clear, itemised quotations — no hidden fees.",
   },
   {
-    id: "inspection",
-    question: "Is an inspection always required?",
-    answer:
-      "Not for every job. Simple regular cleans or clear photo reviews allow us to provide upfront estimates. For larger properties, deep cleans, or post-construction jobs, we may arrange an inspection before confirming the final quote.",
+    question: "Why don't you show fixed prices?",
+    answer: "Every space is different. A generic flat rate would either overcharge or underserve you. Tailored quotes ensure accuracy.",
   },
   {
-    id: "areas",
-    question: "What areas of Sri Lanka do you cover?",
-    answer:
-      "Tidy Up serves customers across Sri Lanka, including Colombo, Kandy, Galle, Negombo, Jaffna, Kurunegala, Matara, and surrounding regions. Service availability may vary depending on location and service type.",
+    question: "Do you inspect the property?",
+    answer: "For larger, complex or post-construction jobs we may inspect the space before finalising the quotation.",
   },
   {
-    id: "services-offered",
-    question: "What services do you provide?",
-    answer:
-      "We provide residential cleaning (regular, deep, full home, move-in/out), specialized cleaning (sofa, mattress, carpet, curtain, window, floor, kitchen, bathroom, AC cleaning), commercial cleaning (offices, retail, restaurants, Airbnb, hotels), and project cleaning (post-construction, events, vacant properties).",
+    question: "Can I get an estimate from photos?",
+    answer: "Yes. Sharing photos of your space through our quote form or WhatsApp helps us provide a more accurate preliminary estimate.",
   },
   {
-    id: "supplies",
-    question: "Do I need to provide cleaning supplies?",
-    answer:
-      "Our team arrives equipped with professional cleaning tools and supplies. If you have specific preferred products or delicate materials, you can let us know when requesting your quote.",
+    question: "Do you clean apartments?",
+    answer: "Yes. We clean studios, apartments and residential complexes across Sri Lanka.",
   },
   {
-    id: "booking-process",
-    question: "How do I request a quotation?",
-    answer:
-      "Simply click 'Get a Quote', fill in your property details, select the services you need, and optionally upload photos. Our team will review your request and get back to you promptly.",
+    question: "Do you provide cleaning equipment?",
+    answer: "Yes. Our team brings professional cleaning products and tools appropriate for the job.",
   },
   {
-    id: "payment",
-    question: "When do I pay for the cleaning?",
-    answer:
-      "You review and approve the quotation before work begins. Payment policies are straightforward and confirmed upon booking.",
+    question: "How long does cleaning take?",
+    answer: "It depends on the service. A standard home clean might take 2–4 hours. Post-construction or large-scale jobs take longer.",
+  },
+  {
+    question: "Do you offer recurring cleaning?",
+    answer: "Yes. We offer weekly, bi-weekly and monthly cleaning plans for homes and offices.",
+  },
+  {
+    question: "Do you serve my area?",
+    answer: "We operate islandwide — Colombo, Kandy, Galle, Jaffna, Negombo and more. Mention your location in your quote request.",
+  },
+  {
+    question: "Do you clean offices?",
+    answer: "Yes. We clean offices, retail spaces, restaurants, Airbnb properties and hotels.",
+  },
+  {
+    question: "What happens after I request a quote?",
+    answer: "We review your details, contact you if more information is needed, inspect the space when required, then provide a clear quotation.",
+  },
+  {
+    question: "When do I pay?",
+    answer: "Payment terms are confirmed at the quotation stage. Payment is typically made upon completion and your final inspection.",
+  },
+  {
+    question: "Can I request multiple services together?",
+    answer: "Yes. You can combine home cleaning, sofa, mattress, AC or any other services in a single request.",
   },
 ];
 
 export default function FAQ() {
-  const [openId, setOpenId] = useState<string | null>(faqs[0].id);
-
-  function toggle(id: string) {
-    setOpenId((prev) => (prev === id ? null : id));
-  }
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
     <section
       id="faq"
-      className="section bg-white"
+      className="section bg-[#F8F7F2] border-t border-[rgba(32,37,34,0.12)]"
       aria-labelledby="faq-heading"
     >
       <div className="container">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
-          {/* Header Column */}
-          <div className="lg:col-span-4">
-            <p className="label-sm mb-3">FAQ</p>
-            <h2 id="faq-heading" className="heading-xl mb-4 text-[#173F35]">
-              Frequently asked questions.
-            </h2>
-            <p className="body-md text-[#202522]/80 mb-6">
-              Have questions about our islandwide service, quotation process, or specific cleaning services? We're here to answer.
-            </p>
-            <div className="flex flex-col gap-3">
-              <Link
-                href="/quote"
-                className="btn btn-primary btn-sm justify-center"
-              >
-                Request a Quote
-              </Link>
-              <a
-                href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "94771234567"}?text=${encodeURIComponent("Hi Tidy Up, I have a question about your services.")}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-secondary btn-sm justify-center flex items-center gap-2"
-              >
-                <MessageCircle className="w-4 h-4 text-[#7FA69A]" />
-                <span>Ask on WhatsApp</span>
-              </a>
-            </div>
-          </div>
 
-          {/* Accordion Column */}
-          <div className="lg:col-span-8">
-            <dl className="divide-y divide-[rgba(23,63,53,0.08)]">
-              {faqs.map((faq) => {
-                const isOpen = openId === faq.id;
-                return (
-                  <div key={faq.id} className="py-4">
-                    <dt>
-                      <button
-                        className="w-full text-left py-3 flex items-center justify-between gap-4 font-semibold text-base md:text-lg text-[#173F35] hover:text-[#7FA69A] transition-colors cursor-pointer"
-                        onClick={() => toggle(faq.id)}
-                        aria-expanded={isOpen}
-                        aria-controls={`faq-answer-${faq.id}`}
-                        id={`faq-btn-${faq.id}`}
-                      >
-                        <span>{faq.question}</span>
-                        <span
-                          className={`w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 transition-all ${
-                            isOpen
-                              ? "bg-[#173F35] text-white"
-                              : "bg-[#F8F7F2] text-[#173F35]"
-                          }`}
-                        >
-                          {isOpen ? (
-                            <Minus className="w-4 h-4" />
-                          ) : (
-                            <Plus className="w-4 h-4" />
-                          )}
-                        </span>
-                      </button>
-                    </dt>
-                    {isOpen && (
-                      <dd
-                        id={`faq-answer-${faq.id}`}
-                        role="region"
-                        aria-labelledby={`faq-btn-${faq.id}`}
-                        className="pt-2 pb-4 body-md text-[#202522]/80 text-sm md:text-base leading-relaxed"
-                      >
-                        {faq.answer}
-                      </dd>
-                    )}
-                  </div>
-                );
-              })}
-            </dl>
-          </div>
+        {/* ── HEADER ─────────────────────────────────────────── */}
+        <div className="mb-10 max-w-xl">
+          <p className="type-label mb-3">FREQUENTLY ASKED</p>
+          <h2 id="faq-heading" className="type-h1 text-[#173F35]">
+            EVERYTHING<br />YOU NEED<br />TO KNOW.
+          </h2>
         </div>
+
+        {/* ── ACCORDION (2 COLUMNS) ───────────────────────────── */}
+        {(() => {
+          const half = Math.ceil(faqs.length / 2);
+          const col1 = faqs.slice(0, half);
+          const col2 = faqs.slice(half);
+
+          const renderFaqItem = (faq: FAQItem, idx: number) => {
+            const isOpen = openIndex === idx;
+            return (
+              <div key={faq.question} className="border-b border-[rgba(32,37,34,0.12)]">
+                <button
+                  onClick={() => setOpenIndex(isOpen ? null : idx)}
+                  className="w-full flex items-center justify-between py-4 gap-6 text-left bg-transparent border-none cursor-pointer group"
+                  aria-expanded={isOpen}
+                >
+                  <span className="text-base font-semibold text-[#202522] group-hover:text-[#173F35] transition-colors leading-snug">
+                    {faq.question}
+                  </span>
+                  <span
+                    className={`text-xl font-light flex-shrink-0 transition-transform duration-200 ${
+                      isOpen ? "rotate-45 text-[#173F35]" : "text-[#202522]/40"
+                    }`}
+                    aria-hidden="true"
+                  >
+                    +
+                  </span>
+                </button>
+
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.22, ease: "easeInOut" }}
+                      className="overflow-hidden"
+                    >
+                      <p className="pb-4 text-sm text-[#202522]/65 leading-relaxed max-w-2xl">
+                        {faq.answer}
+                      </p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          };
+
+          return (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 lg:gap-x-16 items-start">
+              <div className="border-t border-[rgba(32,37,34,0.12)]">
+                {col1.map((faq, i) => renderFaqItem(faq, i))}
+              </div>
+              <div className="border-t border-[rgba(32,37,34,0.12)]">
+                {col2.map((faq, i) => renderFaqItem(faq, i + half))}
+              </div>
+            </div>
+          );
+        })()}
+
       </div>
     </section>
   );
