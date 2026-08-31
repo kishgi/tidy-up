@@ -45,6 +45,8 @@ function QuoteContent() {
 
   const [step, setStep] = useState(1);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const [district, setDistrict] = useState("Colombo");
   const [city, setCity] = useState("");
@@ -97,11 +99,47 @@ function QuoteContent() {
 
   const handleNext = () => { if (validateStep(step)) setStep((p) => Math.min(p + 1, TOTAL_STEPS)); };
   const handlePrev = () => setStep((p) => Math.max(p - 1, 1));
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (validateStep(7)) {
-      setIsSubmitted(true);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    if (!validateStep(7)) return;
+
+    setIsLoading(true);
+    setSubmitError(null);
+
+    try {
+      const res = await fetch("/api/quote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName,
+          phone,
+          email,
+          district,
+          city,
+          address,
+          spaceType,
+          bedrooms,
+          bathrooms,
+          approxSize,
+          selectedServices,
+          preferredDate,
+          preferredTime,
+          notes,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setSubmitError(data.error || "Something went wrong. Please try again or WhatsApp us directly.");
+      } else {
+        setIsSubmitted(true);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    } catch {
+      setSubmitError("Network error. Please check your connection and try again.");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -522,32 +560,45 @@ function QuoteContent() {
         </AnimatePresence>
 
         {/* Navigation */}
-        <div className="flex items-center justify-between pt-10 mt-10 border-t border-[rgba(32,37,34,0.12)]">
-          {step > 1 ? (
-            <button
-              type="button"
-              onClick={handlePrev}
-              className="btn btn-secondary btn-sm"
-            >
-              ← BACK
-            </button>
-          ) : (
-            <div />
+        <div className="mt-10 pt-10 border-t border-[rgba(32,37,34,0.12)]">
+          {submitError && (
+            <p className="mb-6 text-sm font-medium text-red-600 bg-red-50 border border-red-200 px-4 py-3 rounded">
+              {submitError}
+            </p>
           )}
+          <div className="flex items-center justify-between">
+            {step > 1 ? (
+              <button
+                type="button"
+                onClick={handlePrev}
+                disabled={isLoading}
+                className="btn btn-secondary btn-sm"
+              >
+                ← BACK
+              </button>
+            ) : (
+              <div />
+            )}
 
-          {step < TOTAL_STEPS ? (
-            <button
-              type="button"
-              onClick={handleNext}
-              className="btn btn-primary"
-            >
-              CONTINUE →
-            </button>
-          ) : (
-            <button type="submit" className="btn btn-primary btn-lg">
-              REQUEST A QUOTE →
-            </button>
-          )}
+            {step < TOTAL_STEPS ? (
+              <button
+                type="button"
+                onClick={handleNext}
+                className="btn btn-primary"
+              >
+                CONTINUE →
+              </button>
+            ) : (
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="btn btn-primary btn-lg"
+                style={{ opacity: isLoading ? 0.7 : 1 }}
+              >
+                {isLoading ? "SENDING…" : "REQUEST A QUOTE →"}
+              </button>
+            )}
+          </div>
         </div>
       </form>
     </div>
