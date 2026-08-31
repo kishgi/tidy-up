@@ -10,6 +10,7 @@ import FAQ from "./_components/FAQ";
 import ContactCTA from "./_components/ContactCTA";
 import Footer from "./_components/Footer";
 import MobileBottomCTA from "./_components/MobileBottomCTA";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 export default function Home() {
   return (
