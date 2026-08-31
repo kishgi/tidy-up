@@ -36,7 +36,7 @@ export default function Hero() {
     >
       {/* ── RIGHT: FULL-HEIGHT IMAGE (Absolute on desktop to touch right screen edge) ── */}
       <motion.div
-        className="relative w-full lg:absolute lg:right-0 lg:top-0 lg:bottom-0 lg:w-1/2 h-[70vw] lg:h-full min-h-[380px]"
+        className="relative w-full lg:absolute lg:right-0 lg:top-0 lg:bottom-0 lg:w-1/2 h-[56vw] max-h-[340px] lg:h-full lg:max-h-none"
         variants={fadeIn}
         initial="hidden"
         animate="visible"
@@ -53,9 +53,9 @@ export default function Hero() {
       </motion.div>
 
       {/* ── LEFT: TEXT BLOCK (Inside container to match navbar padding exactly) ── */}
-      <div className="container relative z-10 min-h-[100svh] flex flex-col justify-between pointer-events-none">
+      <div className="container relative z-10 lg:min-h-[100svh] flex flex-col lg:justify-between pointer-events-none">
         <motion.div
-          className="w-full lg:w-1/2 flex-1 flex flex-col justify-between pt-24 pb-8 lg:pt-28 lg:pb-12 lg:pr-12 pointer-events-auto"
+          className="w-full lg:w-1/2 flex flex-col lg:flex-1 lg:justify-between pt-8 pb-8 lg:pt-28 lg:pb-12 lg:pr-12 pointer-events-auto"
           variants={containerVariants}
           initial="hidden"
           animate="visible"
@@ -63,14 +63,14 @@ export default function Hero() {
           {/* Eyebrow */}
           <motion.p
             variants={fadeUp}
-            className="type-label text-[#202522]/50 mb-auto pt-4"
+            className="type-label text-[#202522]/50 mb-4 lg:mb-auto lg:pt-4"
           >
             TIDY UP&nbsp;&nbsp;/&nbsp;&nbsp;CLEANING
             SERVICES&nbsp;&nbsp;/&nbsp;&nbsp;SRI LANKA
           </motion.p>
 
           {/* Main Headline */}
-          <div className="py-8 lg:py-0 lg:my-auto">
+          <div className="lg:py-0 lg:my-auto">
             <motion.h1
               variants={fadeUp}
               className="type-display text-[#173F35] leading-none"
