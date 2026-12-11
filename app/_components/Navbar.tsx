@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { serviceCategories } from "../_data/services";
@@ -26,6 +27,27 @@ export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMegaMenuOpen, setIsMegaMenuOpen] = useState(false);
   const megaTimeout = useRef<NodeJS.Timeout | null>(null);
+  const pathname = usePathname();
+  const router = useRouter();
+
+  const handleAnchorClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string,
+  ) => {
+    e.preventDefault();
+    setIsMobileMenuOpen(false);
+    if (pathname === "/") {
+      const id = href.replace(/^\/?#/, "");
+      setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth" });
+        }
+      }, 50);
+    } else {
+      router.push(`/${href}`);
+    }
+  };
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 40);
@@ -102,7 +124,11 @@ export default function Navbar() {
                   </button>
                 </div>
               ) : (
-                <a key={link.label} href={link.href} className="nav-link">
+                <a
+                  key={link.label}
+                  href={pathname === "/" ? link.href : `/${link.href}`}
+                  className="nav-link"
+                >
                   {link.label}
                 </a>
               ),
@@ -195,8 +221,8 @@ export default function Navbar() {
               {navLinks.map((link) => (
                 <a
                   key={link.label}
-                  href={link.href}
-                  onClick={() => setIsMobileMenuOpen(false)}
+                  href={pathname === "/" ? link.href : `/${link.href}`}
+                  onClick={(e) => handleAnchorClick(e, link.href)}
                   className="block py-4 text-base font-bold text-[#202522] border-b border-[rgba(32,37,34,0.08)] uppercase tracking-wide"
                 >
                   {link.label}

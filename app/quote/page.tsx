@@ -24,6 +24,7 @@ const spaceTypes = [
   "Restaurant",
   "Hotel / Guesthouse",
   "Airbnb Rental",
+  "Gym / Fitness Studio",
   "Other",
 ];
 
@@ -34,7 +35,7 @@ const catalogServices = [
   "Curtain Cleaning", "Window Cleaning", "Floor Cleaning",
   "Kitchen Deep Cleaning", "Bathroom Deep Cleaning", "AC Cleaning",
   "Office Cleaning", "Shop & Retail Cleaning", "Restaurant & Café Cleaning",
-  "Airbnb Rental Cleaning", "Post-Construction Cleaning", "Event Cleaning",
+  "Gym Deep Cleaning", "Airbnb Rental Cleaning", "Post-Construction Cleaning", "Event Cleaning",
 ];
 
 const TOTAL_STEPS = 7;

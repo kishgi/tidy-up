@@ -33,9 +33,11 @@ export default function About() {
               </p>
             </div>
 
-            <Link href="/quote" className="btn btn-primary">
-              GET A QUOTE →
-            </Link>
+            <div className="hidden md:block">
+              <Link href="/quote" className="btn btn-primary">
+                GET A QUOTE →
+              </Link>
+            </div>
           </div>
 
           {/* ── RIGHT: PHOTOGRAPH ──────────────────────────── */}

@@ -98,7 +98,7 @@ export default function Hero() {
 
             <motion.div
               variants={fadeUp}
-              className="mt-8 flex flex-wrap items-center gap-4"
+              className="mt-8 hidden md:flex flex-wrap items-center gap-4"
             >
               <Link
                 href="/quote"

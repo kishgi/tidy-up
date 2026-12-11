@@ -215,6 +215,15 @@ export const serviceCategories: ServiceCategory[] = [
         image: "/images/service-movein.png",
         imageAlt: "Clean guest suite in boutique Sri Lankan hotel",
       },
+      {
+        id: "gym-deep-cleaning",
+        title: "Gym Deep Cleaning",
+        description: "Thorough sanitization and deep cleaning for gyms, fitness studios, equipment, mats and locker rooms.",
+        category: "commercial",
+        categoryLabel: "Commercial Cleaning",
+        image: "/images/service-deep.png",
+        imageAlt: "Clean and sanitized gym floor and fitness equipment",
+      },
     ],
   },
   {

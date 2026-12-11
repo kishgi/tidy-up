@@ -34,7 +34,7 @@ export default function ContactCTA() {
               Tell us what you need cleaned and we&rsquo;ll help you take the next step.
             </p>
 
-            <div className="flex flex-col sm:flex-row lg:flex-col gap-3">
+            <div className="hidden md:flex flex-col sm:flex-row lg:flex-col gap-3">
               <Link
                 href="/quote"
                 className="btn btn-ghost"
